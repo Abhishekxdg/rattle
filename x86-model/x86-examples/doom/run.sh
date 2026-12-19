@@ -47,7 +47,11 @@ echo "Starting Doom."
 cat messages
 
 # The opening screen melt follows the clock, so only the frames after it count.
+# The program on the model chose these names, so they are not split. It may also have put a link to
+# a folder at a new name, which -T replaces.
 n=0
-for frame in $(printf '%s\n' SDL_window* | tail -n $frames); do mv "$frame" $((n += 1)).bmp; done
+set -- SDL_window*
+shift $(($# > frames ? $# - frames : 0))
+for frame; do mv -T "$frame" $((n += 1)).bmp; done
 cat ./?.bmp ./??.bmp | sha256sum | cat - finished | expect
 echo "Open $here/play.html to watch the frames at full size."
